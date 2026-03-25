@@ -1,0 +1,259 @@
+const blocks = [];
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      blocks.push(match[1]);
+    }
+    return blocks;
+  };
+
+  const handleSendMessage = () => {
+    if (!input.trim()) return;
+
+    const userMessage = {
+      id: Date.now(),
+      role: 'user',
+      content: input,
+      timestamp: new Date().toLocaleTimeString()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInput('');
+    setIsGenerating(true);
+
+    // محاكاة استجابة الذكاء الاصطناعي
+    setTimeout(() => {
+      const botMessage = {
+        id: Date.now() + 1,
+        role: 'bot',
+        content: `لقد تلقيت رسالتك: "${input}". أنا حالياً في وضع التجربة، ولكن يمكنني معالجة البيانات وبناء الواجهات.`,
+        timestamp: new Date().toLocaleTimeString()
+      };
+      setMessages(prev => [...prev, botMessage]);
+      setIsGenerating(false);
+    }, 1000);
+  };
+
+  return (
+    <div className={`min-h-screen ${config.theme === 'dark' ? 'bg-slate-950 text-slate-200' : 'bg-slate-50 text-slate-800'} transition-colors duration-300 font-sans ${config.fontScale}`}>
+      {/* الشريط الجانبي */}
+      <div className={`fixed left-0 top-0 h-full w-16 md:w-64 border-r ${config.theme === 'dark' ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'} z-50 flex flex-col transition-all`}>
+        <div className="p-4 flex items-center gap-3">
+          <div className={`p-2 rounded-lg ${currentAccent.bg} text-white`}>
+            <Brain size={24} />
+          </div>
+          <span className="hidden md:block font-bold text-xl tracking-tight">Infinity AI</span>
+        </div>
+
+        <nav className="flex-1 px-2 py-4 space-y-2">
+          {[
+            { id: 'chat', icon: MessageSquare, label: 'المحادثة' },
+            { id: 'assets', icon: Layers, label: 'الأصول' },
+            { id: 'activity', icon: Activity, label: 'النشاط' }
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all ${
+                activeTab === item.id 
+                  ? `${currentAccent.light} ${currentAccent.text} font-bold` 
+                  : 'hover:bg-slate-800/50'
+              }`}
+            >
+              <item.icon size={20} />
+              <span className="hidden md:block">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="p-4 space-y-2">
+          <button 
+            onClick={() => setShowSettings(true)}
+            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-800/50 transition-all"
+          >
+            <Settings size={20} />
+            <span className="hidden md:block">الإعدادات</span>
+          </button>
+        </div>
+      </div>
+
+      {/* المحتوى الرئيسي */}
+      <main className="ml-16 md:ml-64 min-h-screen flex flex-col relative">
+        {/* شريط الأدوات العلوي */}
+        <header className={`h-16 border-b ${config.theme === 'dark' ? 'border-slate-800 bg-slate-950/50' : 'border-slate-200 bg-white/50'} backdrop-blur-md sticky top-0 z-40 px-6 flex items-center justify-between`}>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-500/10 text-emerald-500 rounded-full border border-emerald-500/20 text-xs font-medium">
+              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              النظام متصل
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setConfig(prev => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))}
+              className={`p-2 rounded-lg ${config.theme === 'dark' ? 'bg-slate-800' : 'bg-slate-200'}`}
+            >
+              {config.theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
+        </header>
+
+        {/* منطقة المحادثة */}
+        <div className="flex-1 overflow-hidden flex flex-col max-w-5xl mx-auto w-full">
+          <div 
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar"
+          >
+            {messages.map((msg) => (
+              <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2`}>
+                <div className={`flex gap-3 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    msg.role === 'user' ? 'bg-slate-700' : currentAccent.bg
+                  }`}>
+                    {msg.role === 'user' ? <User size={16} /> : <Bot size={16} />}
+                  </div>
+                  <div className={`p-4 rounded-2xl ${
+                    msg.role === 'user' 
+                      ? `${currentAccent.bg} text-white` 
+                      : config.theme === 'dark' ? 'bg-slate-900 border border-slate-800' : 'bg-white border border-slate-200 shadow-sm'
+                  }`}>
+                    <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                    <div className={`mt-2 text-[10px] opacity-50 flex items-center justify-between`}>
+                      <span>{msg.timestamp}</span>
+                      {msg.role === 'bot' && (
+                        <button onClick={() => handleCopy(msg.content, msg.id)} className="hover:text-white transition-colors">
+                          {copyStatus === msg.id ? <Check size={12} /> : <Copy size={12} />}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {isGenerating && (
+              <div className="flex justify-start animate-pulse">
+                <div className="flex gap-3 items-center text-slate-500">
+                  <div className={`w-8 h-8 rounded-lg ${currentAccent.bg} flex items-center justify-center text-white`}>
+                    <Sparkles size={16} />
+                  </div>
+                  <span className="text-xs">جاري التفكير...</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* مدخلات المحادثة */}
+          <div className="p-6">
+            <div className={`relative rounded-2xl border transition-all ${
+              config.theme === 'dark' ? 'bg-slate-900 border-slate-800 focus-within:border-indigo-500' : 'bg-white border-slate-200 focus-within:border-indigo-400 shadow-lg'
+            }`}>
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }
+                }}
+                placeholder="اسأل أي شيء، أو اطلب إنشاء واجهة..."
+                className="w-full bg-transparent p-4 pr-16 resize-none outline-none min-h-[100px] max-h-[300px]"
+              />
+              <div className="absolute bottom-3 right-3 flex items-center gap-2">
+                <button 
+                  onClick={handleSendMessage}
+                  disabled={!input.trim() || isGenerating}
+                  className={`p-2 rounded-xl text-white transition-all ${
+                    !input.trim() || isGenerating ? 'bg-slate-700' : currentAccent.bg + ' hover:scale-105 active:scale-95'
+                  }`}
+                >
+                  <Send size={20} />
+                </button>
+              </div>
+              <div className="absolute bottom-3 left-3 flex items-center gap-2">
+                <button className="p-2 rounded-lg hover:bg-slate-800 transition-colors text-slate-500">
+                  <Mic size={18} />
+                </button>
+                <button className="p-2 rounded-lg hover:bg-slate-800 transition-colors text-slate-500">
+                  <ImageIcon size={18} />
+                </button>
+              </div>
+            </div>
+            <p className="text-center text-[10px] text-slate-500 mt-3 uppercase tracking-widest">
+              نظام Infinity AI v2.5 • بيئة تطوير آمنة
+            </p>
+          </div>
+        </div>
+      </main>
+
+      {/* نافذة الإعدادات */}
+      {showSettings && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-sm bg-black/60">
+          <div className={`w-full max-w-md rounded-2xl border ${config.theme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-2xl'} p-6 animate-in zoom-in-95 duration-200`}>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <Settings size={20} className={currentAccent.text} />
+                تخصيص النظام
+              </h2>
+              <button onClick={() => setShowSettings(false)} className="p-1 rounded-full hover:bg-slate-800 transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <label className="text-xs font-semibold text-slate-500 mb-3 block uppercase">لون الواجهة الرئيسي</label>
+                <div className="flex gap-3">
+                  {Object.keys(accents).map((color) => (
+                    <button
+                      key={color}
+                      onClick={() => setConfig(prev => ({ ...prev, accentColor: color }))}
+                      className={`w-10 h-10 rounded-full border-2 transition-all ${accents[color].bg} ${
+                        config.accentColor === color ? 'border-white scale-110 shadow-lg' : 'border-transparent opacity-70 hover:opacity-100'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-500 mb-3 block uppercase">حجم الخط</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'text-xs', label: 'صغير' },
+                    { id: 'text-sm', label: 'عادي' },
+                    { id: 'text-base', label: 'كبير' }
+                  ].map((size) => (
+                    <button
+                      key={size.id}
+                      onClick={() => setConfig(prev => ({ ...prev, fontScale: size.id }))}
+                      className={`py-2 rounded-lg border text-xs transition-all ${
+                        config.fontScale === size.id ? `${currentAccent.bg} text-white border-transparent` : 'border-slate-800 hover:bg-slate-800'
+                      }`}
+                    >
+                      {size.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button 
+              onClick={() => setShowSettings(false)}
+              className={`w-full mt-8 py-3 rounded-xl font-bold ${currentAccent.bg} text-white hover:opacity-90 transition-opacity`}
+            >
+              حفظ التغييرات
+            </button>
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+      `}</style>
+    </div>
+  );
+};
+
+export default App;
